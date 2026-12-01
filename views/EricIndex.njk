@@ -1,0 +1,33 @@
+ {#//This is going to be the main index page for the card scoring and will extend the template #}
+ {% extends "template.njk" %}
+
+{% block title %}EricScore Home Page{% endblock %}
+
+{% block content %}
+
+    <img src="/pictures/MtgLogo.png" alt="MTG Logo" width="250px">
+
+    <h1>ERICSCORE</h1>
+
+    <h2>Enter a cardname to my textbox and have your card scored by my totally-not-biased algorithm</h2>
+
+    <p id="reminder">
+        You can also use /card/cardname in the URL if you want
+    </p>
+
+    <form id="cardForm">
+        <input type="text" id="cardname" placeholder="Enter a card name into me!">
+        <input type="submit">
+    </form>
+
+    <form id="suggest">
+        <button type="submit">Just give me a random card to score</button>
+    </form>
+
+    <div id="cardspace"></div>
+
+    <form id="downloadForm">
+        <button type="submit">Download your EricScore!</button>
+    </form>
+
+{% endblock %}

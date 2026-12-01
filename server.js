@@ -1,12 +1,26 @@
 //eric glowala #3157631
 const express = require("express");
 const path = require("path");
-
+const nunjucks = require("nunjucks");
 const app = express();
 let logo = path.join(__dirname,"pictures/MtgLogo.png");
+//Mongo Stuff
+const mongodb = require("mongodb");
+const {ERICDB} = require("./credentials");
+const uri = `mongodb+srv://${ERICDB.user}:${ERICDB.login}@${ERICDB.cluster}/?retryWrites=true&w=majority`;
+const client = new mongodb.MongoClient(uri);
+//const col = await client.db("Ericscore").collection("Ericscore"); //Changed this to match my server
+
 const PORT = process.env.PORT || 3000;
 
-    app.use(express.json());//hey I know the milestone says "url-encoded or general form-data through a body parser" so I hope that parsing some JSON is okay even through you don't explicity list it!
+app.use(express.json());//hey I know the milestone says "url-encoded or general form-data through a body parser" so I hope that parsing some JSON is okay even through you don't explicity list it!
+
+// Register Nunjucks
+nunjucks.configure("views", {
+    autoescape: true,
+    express: app,
+    noCache: true
+});
 
 app.use('/pictures', express.static(path.join(__dirname, 'pictures')));
 
@@ -42,6 +56,7 @@ app.post("/ericscore",(req,res)=>{
     details.push("Eric's personal favorite: +15");}
 
         //check the colors of the card
+        //I only specifically track up to two colors
     let colors = card.color_identity;
     if(colors==0){score +=5; details.push("Colorless Cards are awesome! +5");}
     else if (colors.length == 5){score +=5; details.push("WUBRG +5");}
@@ -71,6 +86,7 @@ app.post("/ericscore",(req,res)=>{
         let C = ""
         //concatenate the array of colors into one string
         colors.forEach(element => {
+            console.log(element);
             C+=element;
         });
         score+= colorScore[C];
