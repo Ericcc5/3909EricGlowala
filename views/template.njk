@@ -8,7 +8,10 @@
     <link rel="icon" type="image/png" href="/pictures/MtgLogo.png">
 </head>
 <body>
-    {% block content %}
+    {% block body %}
     {% endblock %}
 </body>
+{% block scripty %}
+    <script>console.log("Default template scripty script");</script>
+{% endblock %}
 </html>

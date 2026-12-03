@@ -9,11 +9,11 @@ const mongodb = require("mongodb");
 const {ERICDB} = require("./credentials");
 const uri = `mongodb+srv://${ERICDB.user}:${ERICDB.login}@${ERICDB.cluster}/?retryWrites=true&w=majority`;
 const client = new mongodb.MongoClient(uri);
-//const col = await client.db("Ericscore").collection("Ericscore"); //Changed this to match my server
+//const col = await client.db("Ericscore").collection("Ericscore"); //put this in an async function
 
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json());//hey I know the milestone says "url-encoded or general form-data through a body parser" so I hope that parsing some JSON is okay even through you don't explicity list it!
+app.use(express.json());
 
 // Register Nunjucks
 nunjucks.configure("views", {
@@ -24,17 +24,15 @@ nunjucks.configure("views", {
 
 app.use('/pictures', express.static(path.join(__dirname, 'pictures')));
 
-//I use route parameters to accept a cardname from the URL instead of using the form
+//We can use route parameters to accept a cardname from the URL instead of using the form, automatically load the cardname into nunjucks
 app.get("/card/:name", (req, res) => {
-    let cardname = req.params.name;
-    console.log("parameter detected on serverside: "+cardname);
-    res.sendFile(__dirname+"/public/ericnexus.html");
+    console.log("parameter detected on serverside");
+    res.render(__dirname+"/views/EricIndex.njk",{cardName:req.params.name});
 });
-
 
 //base case they get sent to the homepage
 app.get("/", (req, res) => {
-    res.sendFile(__dirname+"/public/ericnexus.html");
+    res.render(__dirname+"/views/EricIndex.njk");
 });
 
 app.post("/ericscore",(req,res)=>{
@@ -42,19 +40,13 @@ app.post("/ericscore",(req,res)=>{
     const card = req.body; //I don't want to keep on typing req.body.blah blah blah
     console.log(card);
     let score = 0;
-    //To make creating my HTML addition easy i'll make arrays to keep track of the reasoning 
+    // i'll make an array to keep track of the reasoning 
     let details = [];//This is where I'll keep track of the stuff to build the returned HTML with
-    const favorites = ["Emrakul, the Aeons Torn", "Kozilek, the Great Distortion", "Ulamog, the Ceaseless Hunger", "Endbrigner","All Is Dust", "Eldrazi Scion", "Glaring Fleshraker", "Kozilek's Command"];
-    let s = `<div id="cardiv">`; //start the new html as a new div to be nested inside one on the webpage
-    s+=`<h1>ERIC'S MTG CARD EVALUATOR™`;
-    s+="<p>===========================</p></h1>";//cool dividing line
-    s+=`<img src="${card.image_uris.normal}"></img>`;//get the cool image of the card
-    s+=`<p>Card: ${card.name}</p>`;
+    const favorites = ["Emrakul, the Aeons Torn", "Kozilek, the Great Distortion", "Ulamog, the Ceaseless Hunger", "Endbringer","All Is Dust", "Eldrazi Scion", "Glaring Fleshraker", "Kozilek's Command"];
 
     if (favorites.includes(card.name)) { //I am very biased
     score += 15;
     details.push("Eric's personal favorite: +15");}
-
         //check the colors of the card
         //I only specifically track up to two colors
     let colors = card.color_identity;
@@ -100,23 +92,23 @@ app.post("/ericscore",(req,res)=>{
     if (cmc>16){score +=100; details.push("ARE YOU CASTING GLEEMAX?? +100");}
     else{
     switch (cmc) { //gonna make all the cases a single line so i can save line space, you're welcome.
-        case cmc=0:score +=3; details.push("You can't get a better mana cost than free! +3");break;
-        case cmc=1:score +=2; details.push("A one-drop is pretty cool +2");break;
-        case cmc=2:score +=3; details.push("Pretty cheap! +3");break;
-        case cmc=3:score +=1; details.push("Three cost is nice +1"); break;
-        case cmc=4:score +=0; details.push("Four cost is kinda mid. +0");break;
-        case cmc=5:score -=5; details.push("Five mana drops are lame -5");break;
-        case cmc=6:score +=1; details.push("Six mana? things are getting interesting +1");break;
-        case cmc=7:score +=4; details.push("Seven mana? thats enough to proc Ugin's Labrinth! +4");break;
-        case cmc=8:score -=1; details.push("Expensive mana cost -1");break;
-        case cmc=9:score -=2; details.push("Expensive mana cost -2");break;
-        case cmc=10:score +=7; details.push("TEN MANA?? THIS SPELL MUST BE SO GOOD +7");break;
-        case cmc=11:score +=5; details.push("ELEVEN MANA?? ARE YOU CASTING ULAGMOG? HOORAY!! +5");break;
-        case cmc=12:score +=5; details.push("TWELVE MANA?? THIS CARD MUST BE GOATED +5");break;
-        case cmc=13:score +=13; details.push("IS THAT EMRAKUL THE PROMISED END?? +13");break;
-        case cmc=14:score -=14; details.push("I don't even think there is a 14-CMC spell dude -14");break;
-        case cmc=15:score +=15; details.push("IS THAT EMRAKUL THE AEONS TORN?? +15");break; //I love emrakul
-        case cmc=16:score +=3; details.push("Draco is pretty cool +3");break;
+        case 0:score +=3; details.push("You can't get a better mana cost than free! +3");break;
+        case 1:score +=2; details.push("A one-drop is pretty cool +2");break;
+        case 2:score +=3; details.push("Pretty cheap! +3");break;
+        case 3:score +=1; details.push("Three cost is nice +1"); break;
+        case 4:score +=0; details.push("Four cost is kinda mid. +0");break;
+        case 5:score -=5; details.push("Five mana drops are lame -5");break;
+        case 6:score +=1; details.push("Six mana? things are getting interesting +1");break;
+        case 7:score +=4; details.push("Seven mana? thats enough to proc Ugin's Labrinth! +4");break;
+        case 8:score -=1; details.push("Expensive mana cost -1");break;
+        case 9:score -=2; details.push("Expensive mana cost -2");break;
+        case 10:score +=7; details.push("TEN MANA?? THIS SPELL MUST BE SO GOOD +7");break;
+        case 11:score +=5; details.push("ELEVEN MANA?? ARE YOU CASTING ULAGMOG? HOORAY!! +5");break;
+        case 12:score +=5; details.push("TWELVE MANA?? THIS CARD MUST BE GOATED +5");break;
+        case 13:score +=13; details.push("IS THAT EMRAKUL THE PROMISED END?? +13");break;
+        case 14:score -=14; details.push("I don't even think there is a 14-CMC spell dude -14");break;
+        case 15:score +=15; details.push("IS THAT EMRAKUL THE AEONS TORN?? +15");break; //I love emrakul
+        case 16:score +=3; details.push("Draco is pretty cool +3");break;
         default:
            score-=1; details.push("What is the cmc? -1");
             break;}}//end of the CMC part
@@ -166,17 +158,12 @@ app.post("/ericscore",(req,res)=>{
         details.push(`${keywordArray.length} keywords +${keywordArray.length * 2} `);
     }
 
-    //now that the calculation is out of the way, we can keep appending to the html.
-    s+=  `<h2>Ericscore: ${score}</h2>`;
-
-//time to list all the details and reasoning
-   s += "<ul>";//start the list
-for (const reason of details) {//add all the details we pushed earlier!
-    s += `<li>${reason}</li>`;
-}
-s += "</ul>";//end the list 
-    s+=`</div>`//close the new div
-    res.send(s);
+    res.render("result.njk",{ //I save all the work by now rendering result.njk into an HTML string and send it as a HTTP response
+        cardName: card.name,
+        image: card.image_uris.normal,
+        score: score,
+        details: details
+    });
 });
 
 app.listen(PORT, "0.0.0.0", () => {console.log(`Server listening on port http://localhost:${PORT}`);});

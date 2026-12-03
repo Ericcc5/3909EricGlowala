@@ -1,7 +1,7 @@
 {# //This NJK is going to generate the Card evaluation  #}
 <div id="cardiv">
     <h1>ERIC'S MTG CARD EVALUATOR™</h1>
-    <img src="{{ imageUrl }}" alt="{{ cardName }}">
+    <img src="{{ image }}" alt="{{ cardName }}">
     <p>Card: {{ cardName }}</p>
     <h2>EricScore: {{ score }}</h2>
     <ul>
@@ -10,3 +10,4 @@
         {% endfor %}
     </ul>
 </div>
+{# //need to keep track of: imageUrl, cardName, score, details #}

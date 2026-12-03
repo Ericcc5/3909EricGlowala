@@ -1,9 +1,10 @@
  {#//This is going to be the main index page for the card scoring and will extend the template #}
  {% extends "template.njk" %}
+ {% import "result.njk" as cardResult %}
 
-{% block title %}EricScore Home Page{% endblock %}
+{% block title %}Card Ericscoring{% endblock %}
 
-{% block content %}
+{% block body %}
 
     <img src="/pictures/MtgLogo.png" alt="MTG Logo" width="250px">
 
@@ -16,7 +17,7 @@
     </p>
 
     <form id="cardForm">
-        <input type="text" id="cardname" placeholder="Enter a card name into me!">
+        <input type="text" id="cardname" placeholder="Enter a card name here!">
         <input type="submit">
     </form>
 
@@ -24,10 +25,87 @@
         <button type="submit">Just give me a random card to score</button>
     </form>
 
-    <div id="cardspace"></div>
+    <div id="cardspace"></div> <!-- This is where i can put the scoring details from later!-->
 
     <form id="downloadForm">
         <button type="submit">Download your EricScore!</button>
     </form>
 
+{% endblock %}
+{% block scripty %}
+<script>
+    //my cool booleans to prevent errors 
+    let firstSearch = false;
+    let downloader = document.getElementById("downloadForm");
+    let Erichtml;
+
+    //Nunjucks had issues with having onload() in the forms delcaration so I'm moving them over here:
+    document.getElementById("cardForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const cardname = document.getElementById("cardname").value;
+    await getData(cardname);});
+
+    document.getElementById("suggest").addEventListener("submit", suggest); //suggest doesn't need a variable to be passed into it
+
+    //ADDING A ONLOAD FUNCTION FOR THE WEBPAGE TO WORK WITH ROUTE PARAMETERS I GET 
+    window.addEventListener('load',()=>{
+        let parameter = "{{ cardName | default('') }}"; //either we get a parameter from serverside or i declare this sucker as null
+        if (parameter !== "") {
+            getData(parameter);
+        }
+         console.log("parameter detected on clientside");
+    });
+//downloader.style.display = 'none';//hide the download button until someone gets a card
+
+    async function getData(data){//async function to get data from the scryfall api
+        //event.preventDefault(); //forgot about this again
+
+        if(!firstSearch){ //do some fun stuff on the first search of the user
+           //since the user activated this function we don't need the little reminder that you can use my route parameter functionality
+         document.getElementById("reminder").remove(); 
+          firstSearch = true;
+        }
+        let cardurl = `https://api.scryfall.com/cards/named?fuzzy=${data}`;//the url to get the card data from the scryfall api.
+
+    const response = await fetch(cardurl,{//followuing the documentation for the scryfall api, this is how you get a card by name.
+    method: "GET",//gotta be specific
+    headers: {
+        "User-Agent": "EricScore/1",//this is required in the documentation for the Scyfall API
+        "Accept": "*/*"} }); //it said I can just use */* for the accept header.
+    const MTGcard = await response.json(); //Scryfall API methods return data as a JSON blob.
+    submitCard(MTGcard)
+    }//end of getData
+
+    async function suggest(){
+         event.preventDefault();
+         //pass a random card name to the getdata function. 
+         const randomcard = await fetch("https://api.scryfall.com/cards/random",{
+            method: "GET",
+            headers: {"User-Agent": "EricScore/1", "Accept": "*/*"} });//same deal
+        const MTGcard = await randomcard.json();//gotta turn the blob into a readable json
+            //Now we send the card data to the new function to reduce repeated code
+        submitCard(MTGcard)
+           }//end of suggest
+
+        function downloadScore(){//letting the user download their html ericscore
+            event.preventDefault();//you know the drill
+            //make the HTML page for the client who clicked my button
+            //not sure how this functionality works with nunjucsk yet
+        }
+
+    async function submitCard(MTGcard) {//refactor shared functionality of submitting an AJAX call
+        //now that I have the card data, ill send it to my server for processing into the Eric Score! 
+        const ajax = new XMLHttpRequest();
+        ajax.open("POST", "/ericscore");
+        ajax.setRequestHeader("Content-Type", "application/json");
+        //what to do when we get it back
+        ajax.addEventListener("load", function(){
+            let cardspace = document.getElementById("cardspace");
+            Erichtml = this.responseText; //store this incase the user wants to download it            
+            cardspace.innerHTML = Erichtml;//im going to be returning some html from the server so i'll add it into the empty div i made for it above ^
+            downloader.style.display = 'block';
+        });
+        ajax.send(JSON.stringify(MTGcard));//turn the object into a json string so the server can accept it lol
+        }
+</script>
 {% endblock %}
