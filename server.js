@@ -23,6 +23,7 @@ nunjucks.configure("views", {
 });
 
 app.use('/pictures', express.static(path.join(__dirname, 'pictures')));
+app.use('/Style', express.static(path.join(__dirname, 'Style')));//added this for the new Css files 
 
 //We can use route parameters to accept a cardname from the URL instead of using the form, automatically load the cardname into nunjucks
 app.get("/card/:name", (req, res) => {
@@ -42,11 +43,16 @@ app.post("/ericscore",(req,res)=>{
     let score = 0;
     // i'll make an array to keep track of the reasoning 
     let details = [];//This is where I'll keep track of the stuff to build the returned HTML with
-    const favorites = ["Emrakul, the Aeons Torn", "Kozilek, the Great Distortion", "Ulamog, the Ceaseless Hunger", "Endbringer","All Is Dust", "Eldrazi Scion", "Glaring Fleshraker", "Kozilek's Command"];
+    const favorites = ["Emrakul, the Aeons Torn", "Kozilek, the Great Distortion", "Ulamog, the Ceaseless Hunger", "Endbringer","All Is Dust", "Eldrazi Scion", "Glaring Fleshraker", "Fiendish Panda", "Kozilek's Command"];
 
     if (favorites.includes(card.name)) { //I am very biased
     score += 15;
     details.push("Eric's personal favorite: +15");}
+
+    if (card.name == "Black Lotus"){ //this one is for you Mr. Beck
+        score += 100;
+        details.push("Black Lotus, The strongest card: +100");}
+
         //check the colors of the card
         //I only specifically track up to two colors
     let colors = card.color_identity;
@@ -78,10 +84,11 @@ app.post("/ericscore",(req,res)=>{
         let C = ""
         //concatenate the array of colors into one string
         colors.forEach(element => {
-            console.log(element);
             C+=element;
         });
         score+= colorScore[C];
+        if (colorScore[C] > 0)  details.push(`Color rating: +${colorScore[C]}`)
+            else
         details.push(`Color rating: ${colorScore[C]}`)
     }
 
@@ -96,7 +103,7 @@ app.post("/ericscore",(req,res)=>{
         case 1:score +=2; details.push("A one-drop is pretty cool +2");break;
         case 2:score +=3; details.push("Pretty cheap! +3");break;
         case 3:score +=1; details.push("Three cost is nice +1"); break;
-        case 4:score +=0; details.push("Four cost is kinda mid. +0");break;
+        case 4:score +=0; details.push("Four cost is kinda mid. 0");break;
         case 5:score -=5; details.push("Five mana drops are lame -5");break;
         case 6:score +=1; details.push("Six mana? things are getting interesting +1");break;
         case 7:score +=4; details.push("Seven mana? thats enough to proc Ugin's Labrinth! +4");break;
@@ -119,6 +126,7 @@ app.post("/ericscore",(req,res)=>{
             case "uncommon":score +=3; details.push("Uncommons are pretty cool +3");break;
             case "common":score -=2; details.push("Lame common -2");break;
             case "mythic":score +=5; details.push("Mythic card! +5");break;
+            case "bonus": score+=6; details.push("Bonus rarity sounds even rarer than Mythic! +6");break;
             default:score +=0; details.push("What is the rarity?");break
         }
 
@@ -160,7 +168,7 @@ app.post("/ericscore",(req,res)=>{
 
     res.render("result.njk",{ //I save all the work by now rendering result.njk into an HTML string and send it as a HTTP response
         cardName: card.name,
-        image: card.image_uris.normal,
+        image: card.image_uris?.normal ?? card.card_faces?.[0]?.image_uris?.normal, //If the card is double sided, I only send the front-side. Otherwise, send a normal version of the regular card's image.
         score: score,
         details: details
     });

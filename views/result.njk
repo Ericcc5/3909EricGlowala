@@ -1,13 +1,68 @@
 {# //This NJK is going to generate the Card evaluation  #}
-<div id="cardiv">
-    <h1>ERIC'S MTG CARD EVALUATOR™</h1>
-    <img src="{{ image }}" alt="{{ cardName }}">
-    <p>Card: {{ cardName }}</p>
-    <h2>EricScore: {{ score }}</h2>
-    <ul>
+{# I NEEDED TO USE INLINE CSS HERE SO THAT IT WILL STILL WORK WHEN DOWNLOADED  #}
+<div id="cardiv" style="
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 850px;
+    margin: 35px auto 20px;
+    padding: 30px;
+    border: 2px solid #c39b35;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #26364b, #182333);
+    box-shadow: 0 8px 25px #0008;
+    text-align: center;
+    color: #e8e8e8;
+    font-family: Arial, Helvetica, sans-serif;">
+
+    <h1 style=" color: #e6bd54;
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    margin: 0 0 25px;
+    text-shadow: 1px 2px 4px #000;">
+    ERIC'S MTG CARD EVALUATOR™</h1>
+
+    <img src="{{ image }}" alt="{{ cardName }}" style=" display: block;
+    width: 300px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 20px;
+    border: 3px solid #b9a16b;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px #0009;">
+
+    <p style="color: #cbd5e1; font-size: 1.1rem;">Card: {{ cardName }}</p>
+
+    <h2 style=" display: inline-block;
+    margin: 10px auto 20px;
+    padding: 12px 30px;
+    border: 1px solid #e6bd54;
+    border-radius: 8px;
+    background: #111c2b;
+    color: #f4d477;
+    font-family: Georgia, serif;
+    font-size: 1.7rem;">
+    EricScore: {{ score }}</h2>
+
+    <ul style="display: inline-block;
+    max-width: 100%;
+    margin: 10px auto 0;
+    padding: 20px 25px 20px 45px;
+    border: 1px solid #52647b;
+    border-radius: 8px;
+    background: #111c2b;
+    text-align: left;
+    line-height: 1.8;">
+
         {% for reason in details %}
-            <li>{{ reason }}</li>
+            {% if "+" in reason %}
+                <li style="color: greenyellow; padding: 2px 0;">{{ reason }}</li>
+            {% elif "-" in reason %}
+                <li style="color: lightcoral; padding: 2px 0;">{{ reason }}</li>
+            {% else %}
+                <li style=" color: #dce3ec; padding: 2px 0;">{{ reason }}</li>
+            {% endif %}
         {% endfor %}
+
     </ul>
 </div>
 {# //need to keep track of: imageUrl, cardName, score, details #}

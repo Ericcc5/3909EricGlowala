@@ -1,6 +1,9 @@
  {#//This is going to be the main index page for the card scoring and will extend the template #}
  {% extends "template.njk" %}
- {% import "result.njk" as cardResult %}
+
+ {% block styles %}
+  <link id="pageTheme" rel="stylesheet" href="../Style/Core.css">
+{% endblock %}
 
 {% block title %}Card Ericscoring{% endblock %}
 
@@ -46,6 +49,7 @@
     await getData(cardname);});
 
     document.getElementById("suggest").addEventListener("submit", suggest); //suggest doesn't need a variable to be passed into it
+    document.getElementById("downloadForm").addEventListener("submit", downloadScore); //suggest doesn't need a variable to be passed into it
 
     //ADDING A ONLOAD FUNCTION FOR THE WEBPAGE TO WORK WITH ROUTE PARAMETERS I GET 
     window.addEventListener('load',()=>{
@@ -87,11 +91,17 @@
         submitCard(MTGcard)
            }//end of suggest
 
-        function downloadScore(){//letting the user download their html ericscore
+    async function downloadScore(){//letting the user download their html ericscore
             event.preventDefault();//you know the drill
-            //make the HTML page for the client who clicked my button
-            //not sure how this functionality works with nunjucsk yet
-        }
+            //Make the client download the results.njk as html
+            const blob = new Blob([Erichtml], {type: "text/html"});// now I gotta do blob shit to make it downloadable and mark it as an HTML
+            const url = URL.createObjectURL(blob); // Create a temporary URL for the file
+            const link = document.createElement("a"); // Create a temporary link and click it to download the cool eric score that isn't biased
+            link.href = url;//set the reference to the url i just made for it
+            link.download = "EricScore.html"; //thank you w3schools.org
+            link.click();
+            URL.revokeObjectURL(url); // Clean up the temporary URL like a nerd            
+    }
 
     async function submitCard(MTGcard) {//refactor shared functionality of submitting an AJAX call
         //now that I have the card data, ill send it to my server for processing into the Eric Score! 
