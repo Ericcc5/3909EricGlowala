@@ -1,20 +1,21 @@
 //eric glowala #3157631
 const express = require("express");
+require('dotenv').config(); //I had to add some .env precautions so that render could still run while I keep the credentials hidden
 const path = require("path");
 const nunjucks = require("nunjucks");
 const app = express();
 let logo = path.join(__dirname,"pictures/MtgLogo.png");
 //Mongo Stuff
 const mongodb = require("mongodb");
-const {ERICDB} = require("./credentials");
-const uri = `mongodb+srv://${ERICDB.user}:${ERICDB.login}@${ERICDB.cluster}/?retryWrites=true&w=majority`;
+//the credentials are read from the .env file
+const uri = `mongodb+srv://${process.env.ERICDB_USER}:${process.env.ERICDB_PASSWORD}@${process.env.ERICDB_CLUSTER}/?retryWrites=true&w=majority`;
 const client = new mongodb.MongoClient(uri);
 
 
 async function testCursors(){
     await client.connect(); 
     const cardCol = await client.db("Ericscore").collection("Ericscore");
-    const someCard = cardCol.findOne({cardName: "Sol Ring"});
+    const someCard = cardCol.findOne({cardName: "Sol Ring"});//someCard is the cursor
     return someCard
 }
 
