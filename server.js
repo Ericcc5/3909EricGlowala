@@ -9,7 +9,14 @@ const mongodb = require("mongodb");
 const {ERICDB} = require("./credentials");
 const uri = `mongodb+srv://${ERICDB.user}:${ERICDB.login}@${ERICDB.cluster}/?retryWrites=true&w=majority`;
 const client = new mongodb.MongoClient(uri);
-//const col = await client.db("Ericscore").collection("Ericscore"); //put this in an async function
+
+
+async function testCursors(){
+    await client.connect(); 
+    const cardCol = await client.db("Ericscore").collection("Ericscore");
+    const someCard = cardCol.findOne({cardName: "Sol Ring"});
+    return someCard
+}
 
 const PORT = process.env.PORT || 3000;
 
@@ -34,6 +41,7 @@ app.get("/card/:name", (req, res) => {
 //base case they get sent to the homepage
 app.get("/", (req, res) => {
     res.render(__dirname+"/views/EricIndex.njk");
+    testCursors().then(console.log);
 });
 
 app.post("/ericscore",(req,res)=>{
