@@ -33,6 +33,10 @@
     <form id="downloadForm">
         <button type="submit">Download your EricScore!</button>
     </form>
+    <form id="uploadForm">
+    <button type="submit">Upload your EricScore!</button>
+    <p id="uploadTxt"></p>
+    </form>
 
 {% endblock %}
 {% block scripty %}
@@ -50,6 +54,7 @@
 
     document.getElementById("suggest").addEventListener("submit", suggest); //suggest doesn't need a variable to be passed into it
     document.getElementById("downloadForm").addEventListener("submit", downloadScore); //suggest doesn't need a variable to be passed into it
+    document.getElementById("uploadForm").addEventListener("submit", Upload);
 
     //ADDING A ONLOAD FUNCTION FOR THE WEBPAGE TO WORK WITH ROUTE PARAMETERS I GET 
     window.addEventListener('load',()=>{
@@ -117,5 +122,23 @@
         });
         ajax.send(JSON.stringify(MTGcard));//turn the object into a json string so the server can accept it lol
         }
+
+    async function Upload() { //SEND DATA TO THE SERVER SO IT CAN BE UPLOADED TO THE DATABASE
+    event.preventDefault();//you know the drill
+        const ajax = new XMLHttpRequest();
+        ajax.open("POST", "/uploadScore");
+        ajax.setRequestHeader("Content-Type", "application/json");
+        const newCard = {
+            username: "Eric",
+            cardName: document.getElementById("cardNameP").innerText, //these three come from result.njk
+            EricScore: document.getElementById("cardScoreP").innerText,
+            imageUrl: document.getElementById("cardPicP").innerText
+        }
+        //what to do when we get it back
+        ajax.addEventListener("load", function(){
+            document.getElementById("uploadTxt").innerText = this.responseText;//tell the user if it worked or not
+        });
+        ajax.send(JSON.stringify(newCard));
+    }
 </script>
 {% endblock %}

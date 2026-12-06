@@ -6,18 +6,42 @@ const nunjucks = require("nunjucks");
 const app = express();
 let logo = path.join(__dirname,"pictures/MtgLogo.png");
 //Mongo Stuff
-const mongodb = require("mongodb");
+//const mongodb = require("mongodb");
+const mongoose = require("mongoose");
 //the credentials are read from the .env file
-const uri = `mongodb+srv://${process.env.ERICDB_USER}:${process.env.ERICDB_PASSWORD}@${process.env.ERICDB_CLUSTER}/?retryWrites=true&w=majority`;
-const client = new mongodb.MongoClient(uri);
+const uri = `mongodb+srv://${process.env.ERICDB_USER}:${process.env.ERICDB_PASSWORD}@${process.env.ERICDB_CLUSTER}/Ericscore?retryWrites=true&w=majority`;
+//const client = new mongodb.MongoClient(uri);
+
+//Define my card schema
+const cardSchema = new mongoose.Schema({
+    username: {type: String,required: true,},
+    cardName: {type: String, required: true},
+    EricScore:{type: Number,required: true },
+    imageUrl: {type: String, required: true}});
+    //and now we create a Model from the schema
+const EricModel = mongoose.model("Ericscore", cardSchema);
+mongoose.connect(uri).catch(console.log); //connected to the database
 
 
-async function testCursors(){
+
+
+/*async function testCursors(){
     await client.connect(); 
     const cardCol = await client.db("Ericscore").collection("Ericscore");
     const someCard = cardCol.findOne({cardName: "Sol Ring"});//someCard is the cursor
     return someCard
 }
+async function temp(){
+    const highestEntries = await EricModel
+    .find()
+    .sort({ EricScore: -1 })
+    .limit(20);
+
+const lowestEntries = await EricModel
+    .find()
+    .sort({ EricScore: 1 })
+    .limit(20);
+}*/
 
 const PORT = process.env.PORT || 3000;
 
@@ -42,13 +66,29 @@ app.get("/card/:name", (req, res) => {
 //base case they get sent to the homepage
 app.get("/", (req, res) => {
     res.render(__dirname+"/views/EricIndex.njk");
-    testCursors().then(console.log);
+});
+
+app.post("/uploadScore", async (req,res)=>{
+    //make a new database element constructed from the input given from the frontend
+    try {
+    const newCard = new EricModel({
+    username: req.body.username,
+    cardName: req.body.cardName,
+    EricScore: req.body.EricScore,
+    imageUrl: req.body.imageUrl});
+    await newCard.save();
+    res.send("Sucessfully uploaded your card to the Ericscore Hall of Fame!");
+    const aDoc =await EricModel.find({});
+    console.log(aDoc.cardName);
+    } catch (error) {
+        res.send("ERROR: "+error);
+    }
 });
 
 app.post("/ericscore",(req,res)=>{
     //note to self: when a card has no color (Eldrazi) the color identity will be == 0. If it's a land, power/toughness will be undefined.  
     const card = req.body; //I don't want to keep on typing req.body.blah blah blah
-    console.log(card);
+    ////console.log(card);
     let score = 0;
     // i'll make an array to keep track of the reasoning 
     let details = [];//This is where I'll keep track of the stuff to build the returned HTML with
