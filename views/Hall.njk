@@ -1,0 +1,59 @@
+ {#HALL OF FAME page exclusive only for signed-in users! shows top 20 best and worst cards submitted by users #}
+{% extends "template.njk" %}
+
+{% block title %}
+    EricScore - Hall of Fame
+{% endblock %}
+
+{% block body %}
+
+<h1>EricScore Hall of Fame</h1>
+
+<p>Welcome, {{ username }}!</p>
+
+
+
+<h2>Top 20 Highest Scoring Cards</h2>
+
+{% if highestEntries.length > 0 %}
+
+    {% for entry in highestEntries %}
+
+        <div class="hall-entry">
+            <h3>#{{ loop.index }} - {{ entry.cardName }}</h3>
+
+            <img src="{{ entry.imageUrl }}"
+                 alt="{{ entry.cardName }}"
+                 style="width: 200px;">
+
+            <p>EricScore: {{ entry.EricScore }}</p>
+            <p>Submitted by: {{ entry.username }}</p>
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+<hr>
+<h2>Top 20 Lowest Scoring Cards</h2>
+
+{% if lowestEntries.length > 0 %}
+
+    {% for entry in lowestEntries %}
+
+        <div class="hall-entry">
+            <h3>#{{ loop.index }} - {{ entry.cardName }}</h3>
+
+            <img src="{{ entry.imageUrl }}"
+                 alt="{{ entry.cardName }}"
+                 style="width: 200px;">
+
+            <p>EricScore: {{ entry.EricScore }}</p>
+            <p>Submitted by: {{ entry.username }}</p>
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+{% endblock %}

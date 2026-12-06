@@ -37,6 +37,9 @@ body > h2 {
     max-width: 750px;
     line-height: 1.5;
 }
+a:visited {
+  color: rgb(202, 199, 0); 
+}
 
 #reminder {
     color: #aeb9c9;

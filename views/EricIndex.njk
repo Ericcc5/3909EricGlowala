@@ -125,7 +125,6 @@
         ajax.open("POST", "/uploadScore");
         ajax.setRequestHeader("Content-Type", "application/json");
         const newCard = {
-            username: "Eric",
             cardName: document.getElementById("cardNameP").innerText, //these three come from result.njk
             EricScore: document.getElementById("cardScoreP").innerText,
             imageUrl: document.getElementById("cardPicP").innerText

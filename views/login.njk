@@ -1,0 +1,48 @@
+ {#//This is going to be the page where my chuds make their account #}
+{% extends "template.njk" %}
+
+{% block title %}
+    EricScore - Login
+{% endblock %}
+
+{% block body %}
+ {#This page is kinda ugly but what can ya do#}
+
+<h1>EricScore Accounts</h1>
+
+<h2>Login</h2>
+
+<form action="/login" method="POST">
+    <label for="loginUsername">Username:</label>
+    <input type="text" id="loginUsername" name="username" required>  {#the name field lets me use req.body.username later#}
+
+    <label for="loginPassword">Password:</label>
+    <input type="password" id="loginPassword" name="password" required>
+
+    <button type="submit">Login</button>
+</form>
+<br><br>
+<hr>  {#horizontal line #}
+<br><br>
+<h2>Create an Account</h2>
+
+<form action="/register" method="POST">
+    <label for="registerUsername">Username:</label>
+    <input type="text" id="registerUsername" name="username" required>
+
+    <label for="registerPassword">Password:</label>
+    <input type="password" id="registerPassword" name="password" required>
+
+    <button type="submit">Register</button>
+</form>
+
+<br><br>
+<hr>  {#horizontal line #}
+<br><br>
+
+<h2>Logout</h2>
+<form action="/logout" method="POST">
+<button type="submit">Logout</button>
+</form>
+
+{% endblock %}
