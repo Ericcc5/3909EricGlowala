@@ -6,13 +6,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}EricScore{% endblock %}</title>
     <link rel="icon" type="image/png" href="/pictures/MtgLogo.png">
-      {% block styles %}{% endblock %}{# putting this here so I can change the stylesheet later#}
+        <link id="pageTheme" rel="stylesheet" href="../Style/Core.css">
 </head>
 <body>
+
+    {%block sidebar %}
+      <button id="sidebarToggle" class="sidebar-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false">
+        ☰ {# It took a LONG time for me to find out this is called a Hamburger icon#}
+    </button>
+
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2><span>ERIC</span>SCORE</h2>
+            <button id="sidebarClose" aria-label="Close navigation">
+                ✕
+            </button>
+        </div>
+        <div class="sidebar-links">
+            <a href="/login">Login / Sign Up</a>
+            <a href="/hall-of-fame">Ericscore Hall of Fame</a>
+            <a href="/">EricScoring</a>
+        </div>
+    </nav> {#end of sidebar #}
+    {%endblock %}
+
     {% block body %}
+        <p>nunjucku</p>
     {% endblock %}
 </body>
 {% block scripty %}
     <script>console.log("Default template scripty script");</script>
 {% endblock %}
+<script>
+    //script stuff specifically to make my sidebar work
+document.getElementById("sidebarToggle").addEventListener("click", openSidebar);
+document.getElementById("sidebarClose").addEventListener("click", closeSidebar);
+
+    function openSidebar() {
+    sidebar.classList.add("active");
+
+}
+function closeSidebar() {
+    sidebar.classList.remove("active");
+}
+</script>
 </html>

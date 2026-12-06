@@ -68,6 +68,14 @@ app.get("/", (req, res) => {
     res.render(__dirname+"/views/EricIndex.njk");
 });
 
+app.get("/login", (req, res) => {
+    res.render(__dirname+"/views/EricIndex.njk");
+});
+
+app.get("/hall-of-fame", (req, res) => {
+    res.render(__dirname+"/views/EricIndex.njk");
+});
+
 app.post("/uploadScore", async (req,res)=>{
     //make a new database element constructed from the input given from the frontend
     try {
@@ -78,8 +86,6 @@ app.post("/uploadScore", async (req,res)=>{
     imageUrl: req.body.imageUrl});
     await newCard.save();
     res.send("Sucessfully uploaded your card to the Ericscore Hall of Fame!");
-    const aDoc =await EricModel.find({});
-    console.log(aDoc.cardName);
     } catch (error) {
         res.send("ERROR: "+error);
     }

@@ -7,10 +7,8 @@ body {
     margin: 0;
     padding: 35px 20px;
     min-height: 100vh;
-
     background: linear-gradient(135deg, #111827, #3c3d20);
     color: #e8e8e8;
-
     font-family: Arial, Helvetica, sans-serif;
     text-align: center;
 }
@@ -27,7 +25,7 @@ body > h1 {
     font-family: Georgia, serif;
     font-size: 2.5rem;
     letter-spacing: 3px;
-    margin: 15px 0;
+    margin: 15px;
     text-shadow: 2px 2px 5px #000;
 }
 
@@ -61,10 +59,8 @@ input[type="text"] {
     width: 280px;
     max-width: 100%;
     padding: 12px 14px;
-
     border: 1px solid #65758b;
     border-radius: 6px;
-
     background: #182333;
     color: white;
     font-size: 1rem;
@@ -78,24 +74,19 @@ input[type="text"]:focus {
 button,
 input[type="submit"] {
     padding: 11px 18px;
-
     border: 1px solid #c39b35;
     border-radius: 6px;
-
     background: linear-gradient(#e2bd5e, #b78a27);
     color: #171717;
-
     font-weight: bold;
     font-size: 0.95rem;
     cursor: pointer;
-
     transition: 0.2s ease;
 }
 
 button:hover,
 input[type="submit"]:hover {
     background: linear-gradient(#f3d77e, #d5a83d);
-    transform: translateY(-2px);
     box-shadow: 0 4px 10px #0006;
 }
 #cardspace {
@@ -110,4 +101,85 @@ input[type="submit"]:hover {
 #downloadForm button {
     padding: 13px 24px;
     font-size: 1rem;
+}
+
+/* SIDEBAR NAVIGATION */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100vh;
+    background-color: #3d3400;
+    color: white;
+    z-index: 1000;
+    transform: translateX(-100%);
+    box-sizing: border-box;
+    padding: 20px;
+}
+
+/* Sidebar becomes visible */
+.sidebar.active {
+    transform: translateX(0);
+}
+
+/* Header */
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #52676b;
+    padding-bottom: 15px;
+}
+
+.sidebar-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.sidebar-header span {
+    color: #d39103;
+}
+
+.sidebar-header button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* Navigation links */
+.sidebar-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.sidebar-links a {
+    display: block;
+    padding: 14px;
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+}
+
+.sidebar-links a:hover {
+    background-color: #345158;
+}
+
+/* Hamburger button */
+.sidebar-toggle {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 999;
+    background-color: #182d32;
+    color: white;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 22px;
+    cursor: pointer;
 }
