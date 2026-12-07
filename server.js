@@ -146,7 +146,7 @@ app.get("/hall-of-fame", async (req, res) => {
     .sort({ EricScore: 1 })//ascending means lowest to highest
     .limit(20);
 
-    res.render("hall.njk", {highestEntries: highestEntries,lowestEntries: lowestEntries,username: req.session.username});
+    res.render("Hall.njk", {highestEntries: highestEntries,lowestEntries: lowestEntries,username: req.session.username});
 
     } catch (error) {
      res.render(__dirname+"/views/reroute.njk",{message:error});
